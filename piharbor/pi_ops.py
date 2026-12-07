@@ -40,7 +40,7 @@ command -v vcgencmd >/dev/null 2>&1 && echo "throttled=$(vcgencmd get_throttled 
 echo "ips=$(hostname -I 2>/dev/null)"
 echo "failed=$(systemctl --failed --no-legend --plain 2>/dev/null | grep -c .)"
 echo "docker=$(command -v docker >/dev/null 2>&1 && echo 1 || echo 0)"
-echo "sudo=$(sudo -n true 2>/dev/null && echo 1 || echo 0)"
+echo "sudo=$(sudo -n systemctl --version >/dev/null 2>&1 && echo 1 || echo 0)"
 """
 
 THROTTLE_BITS = {
