@@ -552,7 +552,7 @@ def build_app(port: int) -> web.Application:
                 parsed = discovery.parse_extra_networks([item])
                 (good if parsed else bad).append(str(parsed[0]["network"]) if parsed else item)
             if bad:
-                raise ValueError(f"Not a usable subnet (use CIDR like 192.168.29.0/24, /22 or smaller): {', '.join(bad)}")
+                raise ValueError(f"Not a usable subnet (use CIDR like 192.168.1.0/24, /22 or smaller): {', '.join(bad)}")
             s["extra_networks"] = good
         pd.cfg.save()
         if "sync_ssh_config" in data:

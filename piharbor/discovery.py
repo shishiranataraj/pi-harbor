@@ -233,7 +233,7 @@ def _looks_like_pi(name: str) -> bool:
 
 
 def parse_extra_networks(extra) -> list[dict]:
-    """User-listed subnets to sweep too, e.g. the Jio router's LAN when the PC sits behind a Deco in router mode."""
+    """User-listed subnets to sweep too, e.g. the ISP router's LAN when the PC sits behind a second router."""
     out = []
     for item in extra or []:
         try:

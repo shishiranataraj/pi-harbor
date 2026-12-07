@@ -25,7 +25,7 @@ DEFAULT_SETTINGS = {
     "sync_ssh_config": True,      # keep a `Host <alias>` block in ~/.ssh/config pointed at the current IP
     "open_app_window": True,      # open as a chromeless Edge/Chrome window
     "scan_ports": [22, 5900, 5901],
-    "extra_networks": [],         # extra subnets to sweep, e.g. ["192.168.29.0/24"]
+    "extra_networks": [],         # extra subnets to sweep, e.g. ["192.168.1.0/24"]
 }
 
 DEVICE_DEFAULTS = {

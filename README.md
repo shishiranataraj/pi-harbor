@@ -75,8 +75,8 @@ PiHarbor streams the logs of each step and keeps a history of runs. You can canc
 
 ## Troubleshooting
 
-- **The scan doesn't find the Pi.** Check that the Pi and the PC are on the same network. If the Pi is plugged into the Jio box while the PC is on the Deco's Wi-Fi, and the Deco is in router mode, they're on different subnets. Add the Jio subnet (usually `192.168.29.0/24`) under app settings → *Also scan these subnets*.
-- **You want an IP address that never changes.** PiHarbor copes when the IP changes, but a DHCP reservation in the Deco app (Address Reservation) gives the Pi a fixed address.
+- **The scan doesn't find the Pi.** Check that the Pi and your computer are on the same network. If there are two routers (for example, a mesh system in router mode behind your ISP's router), they may be on different subnets. Add the Pi's subnet (for example `192.168.1.0/24`) under app settings → *Also scan these subnets*.
+- **You want an IP address that never changes.** PiHarbor copes when the IP changes, but a DHCP reservation in your router's settings gives the Pi a fixed address.
 - **"Host key doesn't match".** If you re-flashed the Pi, use Settings → Re-trust host key. Otherwise another device has taken the Pi's old IP, and you can click **Find** to locate the Pi again.
 - **Something isn't working.** Run `run.bat --console` (or `./run.sh --console`) and read the log, or check `~/.piharbor/piharbor.log`.
 
