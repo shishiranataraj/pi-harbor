@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiDeck</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e5406e'/%3E%3Ctext x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='Georgia,serif' font-style='italic'%3E%CF%80%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/vendor/xterm/xterm.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">π</div>
+      <div class="brand-text"><b>PiDeck</b><span id="version"></span></div>
+      <button class="icon-btn" id="btn-app-settings" title="App settings"></button>
+    </div>
+
+    <div class="side-section">
+      <div class="side-head"><span>My Pis</span></div>
+      <div id="device-list" class="device-list"></div>
+    </div>
+
+    <div class="side-section grow">
+      <div class="side-head">
+        <span>On this network</span>
+        <button class="btn btn-xs" id="btn-scan"></button>
+      </div>
+      <div id="scan-progress" class="scan-progress"></div>
+      <div id="candidate-list" class="candidate-list"></div>
+    </div>
+
+    <div class="side-foot" id="net-info"></div>
+  </aside>
+
+  <main class="main" id="main"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script src="/static/vendor/xterm/xterm.js"></script>
+<script src="/static/vendor/xterm/addon-fit.js"></script>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

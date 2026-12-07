@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pideck"
+version = "0.1.0"
+description = "Find, SSH, VNC and manage your Raspberry Pi from one small app"
+requires-python = ">=3.10"
+dependencies = [
+  "aiohttp>=3.9",
+  "asyncssh>=2.14",
+  "zeroconf>=0.130",
+  "psutil>=5.9",
+]
+
+[project.scripts]
+pideck = "pideck.server:main"
+
+[tool.setuptools]
+packages = ["pideck"]
+
+[tool.setuptools.package-data]
+pideck = ["static/*", "static/**/*"]
