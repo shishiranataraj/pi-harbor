@@ -1,4 +1,4 @@
-"""PiDeck local web server: REST API + websockets for terminal, VNC, logs and events.
+"""PiHarbor local web server: REST API + websockets for terminal, VNC, logs and events.
 
 Binds to 127.0.0.1 only. Every /api and /ws call needs the per-install token cookie,
 a localhost Host header and (if sent) a localhost Origin, so random web pages you
@@ -28,7 +28,7 @@ from .pipelines import TEMPLATES, PipelineRunner, normalize_pipeline
 from .sshpool import AuthRequired, HostKeyMismatch, Offline, PiError, SSHManager
 
 STATIC = Path(__file__).parent / "static"
-COOKIE = "pideck"
+COOKIE = "piharbor"
 ALIAS_RE = re.compile(r"^[A-Za-z0-9._-]{1,40}$")
 USER_RE = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}$", re.I)
 
@@ -46,7 +46,7 @@ def jerr(status: int, code: str, message: str) -> web.Response:
     return web.json_response({"error": message, "code": code}, status=status)
 
 
-class PiDeck:
+class PiHarbor:
     def __init__(self, port: int):
         self.port = port
         self.cfg = Config()
@@ -108,11 +108,11 @@ class PiDeck:
         try:
             launchers.sync_ssh_config(self.cfg.devices)
         except OSError as e:
-            print(f"[pideck] couldn't update ~/.ssh/config: {e}")
+            print(f"[piharbor] couldn't update ~/.ssh/config: {e}")
 
     def set_ip(self, dev: dict, ip: str) -> None:
         if ip and ip != dev.get("last_ip"):
-            print(f"[pideck] {dev['name']} is now at {ip} (was {dev.get('last_ip') or 'unknown'})")
+            print(f"[piharbor] {dev['name']} is now at {ip} (was {dev.get('last_ip') or 'unknown'})")
             self.ssh.disconnect(dev["id"])
             self.cfg.update_device(dev["id"], {"last_ip": ip, "last_seen": time.time()})
             self.sync_ssh_config()
@@ -181,7 +181,7 @@ class PiDeck:
                 try:
                     await self.check_device(dev)
                 except Exception as e:  # never let the monitor die
-                    print(f"[pideck] monitor: {e!r}")
+                    print(f"[piharbor] monitor: {e!r}")
             await asyncio.sleep(20)
 
     async def run_scan(self) -> None:
@@ -215,7 +215,7 @@ class PiDeck:
 
 # ====================================================================== web app
 def build_app(port: int) -> web.Application:
-    pd = PiDeck(port)
+    pd = PiHarbor(port)
     routes = web.RouteTableDef()
 
     @web.middleware
@@ -228,7 +228,7 @@ def build_app(port: int) -> web.Application:
             if origin and origin not in pd.allowed_origins:
                 return jerr(403, "forbidden", "Cross-origin request blocked")
             if not secrets.compare_digest(request.cookies.get(COOKIE, ""), pd.cfg.token):
-                return jerr(401, "unauthorized", "Open PiDeck from its launcher (or the link it printed)")
+                return jerr(401, "unauthorized", "Open PiHarbor from its launcher (or the link it printed)")
         try:
             resp = await handler(request)
         except NotFound:
@@ -257,7 +257,7 @@ def build_app(port: int) -> web.Application:
 
     @routes.get("/ping")
     async def ping(request):
-        return web.json_response({"app": "pideck", "version": __version__})
+        return web.json_response({"app": "piharbor", "version": __version__})
 
     @routes.get("/auth")
     async def auth(request):
@@ -805,14 +805,14 @@ def build_app(port: int) -> web.Application:
     app.router.add_static("/static/", STATIC, follow_symlinks=False)
     app.on_startup.append(on_startup)
     app.on_shutdown.append(on_shutdown)
-    app["pideck"] = pd
+    app["piharbor"] = pd
     return app
 
 
 def _already_running(port: int) -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/ping", timeout=1.5) as r:
-            return json.loads(r.read()).get("app") == "pideck"
+            return json.loads(r.read()).get("app") == "piharbor"
     except Exception:
         return False
 
@@ -824,8 +824,8 @@ def _port_busy(port: int) -> bool:
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="pideck", description="Find, SSH, VNC and manage your Raspberry Pi")
-    ap.add_argument("--port", type=int, default=int(os.environ.get("PIDECK_PORT", 8765)))
+    ap = argparse.ArgumentParser(prog="piharbor", description="Find, SSH, VNC and manage your Raspberry Pi")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PIHARBOR_PORT", 8765)))
     ap.add_argument("--no-browser", action="store_true", help="don't open a window")
     ap.add_argument("--browser-tab", action="store_true", help="open a normal browser tab instead of an app window")
     args = ap.parse_args(argv)
@@ -833,25 +833,25 @@ def main(argv=None) -> None:
     if sys.stdout is None or sys.stderr is None:   # started with pythonw: no console, so log to a file
         from .config import HOME
         HOME.mkdir(parents=True, exist_ok=True)
-        log = open(HOME / "pideck.log", "a", buffering=1, encoding="utf-8")
+        log = open(HOME / "piharbor.log", "a", buffering=1, encoding="utf-8")
         sys.stdout = sys.stderr = log
 
     cfg = Config()
     url = f"http://127.0.0.1:{args.port}/auth?t={cfg.token}"
     app_mode = cfg.settings.get("open_app_window", True) and not args.browser_tab
     if _already_running(args.port):
-        print("PiDeck is already running - opening a window.")
+        print("PiHarbor is already running - opening a window.")
         launchers.open_app_window(url, app_mode)
         return
     if _port_busy(args.port):
-        sys.exit(f"Port {args.port} is taken by something else. Try: pideck --port 8766")
+        sys.exit(f"Port {args.port} is taken by something else. Try: piharbor --port 8766")
 
     app = build_app(args.port)
     if not args.no_browser:
         async def _open(_app):
             asyncio.get_running_loop().call_later(0.6, launchers.open_app_window, url, app_mode)
         app.on_startup.append(_open)
-    print(f"PiDeck {__version__} on http://127.0.0.1:{args.port}")
+    print(f"PiHarbor {__version__} on http://127.0.0.1:{args.port}")
     print(f"Open: {url}")
     print("Ctrl+C to quit.")
     web.run_app(app, host="127.0.0.1", port=args.port, print=None, access_log=None)

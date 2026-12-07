@@ -1,4 +1,4 @@
-"""PiDeck - find, SSH, VNC and manage your Raspberry Pi."""
+"""PiHarbor - find, SSH, VNC and manage your Raspberry Pi."""
 import warnings
 
 # asyncssh still references DSA; newer `cryptography` warns about it on import. Harmless noise.

@@ -250,13 +250,13 @@ class PipelineRunner:
     async def _run_step(self, dev: dict, run: dict, idx: int, step: dict) -> int:
         conn = await self.ssh.connect(dev)
         # $$ is the session leader sshd created; killing that session cancels the whole step
-        cmd = f'echo "@@PIDECK_PID $$"; exec bash -lc {shlex.quote(step["script"])}'
+        cmd = f'echo "@@PIHARBOR_PID $$"; exec bash -lc {shlex.quote(step["script"])}'
         proc = await conn.create_process(cmd, stderr=asyncssh.STDOUT, encoding="utf-8", errors="replace")
         buf: list[str] = []
         last_flush = time.monotonic()
         async for line in proc.stdout:
             line = line.rstrip("\r\n")
-            if line.startswith("@@PIDECK_PID "):
+            if line.startswith("@@PIHARBOR_PID "):
                 try:
                     self.pids[run["id"]] = int(line.split()[1])
                 except ValueError:

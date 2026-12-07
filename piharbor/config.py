@@ -1,6 +1,6 @@
-"""Persistent state for PiDeck: devices, pipelines and app settings.
+"""Persistent state for PiHarbor: devices, pipelines and app settings.
 
-Everything lives in ~/.pideck (override with PIDECK_HOME):
+Everything lives in ~/.piharbor (override with PIHARBOR_HOME):
   config.json   devices, pipelines, settings
   known_hosts   trusted Pi host keys, keyed by alias (used by native ssh too)
   runs/         pipeline run history
@@ -15,7 +15,7 @@ import threading
 import uuid
 from pathlib import Path
 
-HOME = Path(os.environ.get("PIDECK_HOME", Path.home() / ".pideck"))
+HOME = Path(os.environ.get("PIHARBOR_HOME", Path.home() / ".piharbor"))
 CONFIG_PATH = HOME / "config.json"
 KNOWN_HOSTS_PATH = HOME / "known_hosts"
 RUNS_DIR = HOME / "runs"
@@ -82,6 +82,8 @@ class Config:
         if not self.data.get("token"):
             self.data["token"] = secrets.token_urlsafe(24)
             self.save()
+        elif self.data["devices"]:
+            self.write_known_hosts()
 
     def save(self) -> None:
         with self._lock:
@@ -142,4 +144,4 @@ class Config:
 
 def host_alias(dev: dict) -> str:
     """Stable name used for host-key checks so a changing IP never trips known_hosts."""
-    return f"pideck-{dev['id']}"
+    return f"piharbor-{dev['id']}"

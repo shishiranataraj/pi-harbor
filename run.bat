@@ -5,7 +5,7 @@ set "PY=%~dp0.venv\Scripts\python.exe"
 set "PYW=%~dp0.venv\Scripts\pythonw.exe"
 if exist "%PY%" goto run
 
-echo Setting up PiDeck - first run only, takes a minute...
+echo Setting up PiHarbor - first run only, takes a minute...
 where py >nul 2>nul && py -3 -m venv .venv
 if not exist "%PY%" python -m venv .venv
 if not exist "%PY%" goto nopython
@@ -15,15 +15,15 @@ if errorlevel 1 goto failed
 echo Done.
 
 :run
-rem  run.bat            -> starts in the background and opens the PiDeck window
+rem  run.bat            -> starts in the background and opens the PiHarbor window
 rem  run.bat --console  -> runs in this console window (handy to see errors)
 if /i "%~1"=="--console" goto console
-start "" "%PYW%" -m pideck %*
+start "" "%PYW%" -m piharbor %*
 exit /b 0
 
 :console
 shift
-"%PY%" -m pideck %1 %2 %3 %4
+"%PY%" -m piharbor %1 %2 %3 %4
 exit /b %errorlevel%
 
 :nopython

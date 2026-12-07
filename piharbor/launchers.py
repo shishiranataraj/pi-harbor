@@ -14,8 +14,8 @@ from pathlib import Path
 from .config import KNOWN_HOSTS_PATH, _atomic_write, host_alias
 
 SYSTEM = platform.system()
-BEGIN = "# >>> PiDeck managed block (edited automatically; changes inside are overwritten) >>>"
-END = "# <<< PiDeck managed block <<<"
+BEGIN = "# >>> PiHarbor managed block (edited automatically; changes inside are overwritten) >>>"
+END = "# <<< PiHarbor managed block <<<"
 
 
 def _popen(args: list[str], **kw) -> None:
@@ -138,7 +138,7 @@ def open_vncviewer(viewer: str, host: str, port: int) -> None:
 # ----------------------------------------------------------------------------- ~/.ssh/config
 def sync_ssh_config(devices: dict) -> str | None:
     """Maintain `Host <alias>` entries so `ssh pi` (and VS Code Remote-SSH) always hit the right IP."""
-    kh = "~/.pideck/known_hosts" if KNOWN_HOSTS_PATH == Path.home() / ".pideck" / "known_hosts" else _kh_path()
+    kh = "~/.piharbor/known_hosts" if KNOWN_HOSTS_PATH == Path.home() / ".piharbor" / "known_hosts" else _kh_path()
     blocks = []
     for dev in devices.values():
         if not (dev.get("ssh_alias") and dev.get("last_ip")):
@@ -166,8 +166,8 @@ def sync_ssh_config(devices: dict) -> str | None:
         # appended at the end so global options at the top of the file keep applying globally
         new = (base + "\n\n" if base else "") + managed
     if new != old:
-        if old and not (path.parent / "config.pideck-backup").exists():
-            (path.parent / "config.pideck-backup").write_text(old, encoding="utf-8")
+        if old and not (path.parent / "config.piharbor-backup").exists():
+            (path.parent / "config.piharbor-backup").write_text(old, encoding="utf-8")
         path.parent.mkdir(mode=0o700, exist_ok=True)
         _atomic_write(path, new)
         if os.name == "posix":

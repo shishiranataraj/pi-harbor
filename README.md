@@ -1,32 +1,32 @@
-# PiDeck
+# PiHarbor
 
 A small desktop app for a Raspberry Pi home server. It finds the Pi on your network, gives you SSH and VNC in one click, and lets you watch and maintain its services and deploys without a cable or a hunt for its IP address.
 
 ## Start it (Windows)
 
 1. You need Python 3.10 or newer from python.org. Tick **Add python.exe to PATH** when you install it.
-2. Unzip this folder somewhere, for example `E:\pideck`, and double-click **`run.bat`**.
-   The first run installs the dependencies into `.venv`, which takes about a minute. After that the PiDeck window opens.
+2. Unzip this folder somewhere, for example `E:\piharbor`, and double-click **`run.bat`**.
+   The first run installs the dependencies into `.venv`, which takes about a minute. After that the PiHarbor window opens.
 3. Windows Firewall may ask about *pythonw*. Allow it on **Private** networks so mDNS discovery works. The network sweep works either way.
 
-After the first run, `run.bat` starts PiDeck straight away. You can pin `run.bat` to Start or put a shortcut to it in `shell:startup`. Other ways to run it:
+After the first run, `run.bat` starts PiHarbor straight away. You can pin `run.bat` to Start or put a shortcut to it in `shell:startup`. Other ways to run it:
 
 | Command | What it does |
 |---|---|
-| `run.bat --console` | Runs PiDeck in the console window so you can see its log |
+| `run.bat --console` | Runs PiHarbor in the console window so you can see its log |
 | `run.bat --port 8766` | Uses another port (the default is 8765) |
-| `run.bat --browser-tab` | Opens PiDeck in a normal browser tab instead of an app window |
+| `run.bat --browser-tab` | Opens PiHarbor in a normal browser tab instead of an app window |
 
-To stop PiDeck, open the sliders icon (app settings) and choose **Quit PiDeck**.
+To stop PiHarbor, open the sliders icon (app settings) and choose **Quit PiHarbor**.
 
 On macOS or Linux, use `./run.sh` instead.
 
 ## What it does
 
-**Discover.** PiDeck sweeps your subnet for SSH servers. It reads the ARP table to pick out Raspberry Pi network chips by their MAC prefix, and it listens for mDNS names. When you add a Pi, PiDeck pins its **SSH host key**. From then on it recognises the Pi by that key rather than by its IP address, so when the router hands the Pi a new address, PiDeck follows it.
-PiDeck also keeps a `Host pi` block in `~/.ssh/config` pointed at the Pi's current IP. That way `ssh pi`, `scp file pi:` and VS Code Remote-SSH all work from anywhere.
+**Discover.** PiHarbor sweeps your subnet for SSH servers. It reads the ARP table to pick out Raspberry Pi network chips by their MAC prefix, and it listens for mDNS names. When you add a Pi, PiHarbor pins its **SSH host key**. From then on it recognises the Pi by that key rather than by its IP address, so when the router hands the Pi a new address, PiHarbor follows it.
+PiHarbor also keeps a `Host pi` block in `~/.ssh/config` pointed at the Pi's current IP. That way `ssh pi`, `scp file pi:` and VS Code Remote-SSH all work from anywhere.
 
-**SSH.** The **Terminal** tab gives you a built-in terminal, or you can use **Windows Terminal**, which opens with the right IP address and the right host key. On your first login, enter the Pi's password once and PiDeck installs your SSH key on it. It works like `ssh-copy-id`, which Windows doesn't have. After that you never type a password again, and PiDeck never writes passwords to disk.
+**SSH.** The **Terminal** tab gives you a built-in terminal, or you can use **Windows Terminal**, which opens with the right IP address and the right host key. On your first login, enter the Pi's password once and PiHarbor installs your SSH key on it. It works like `ssh-copy-id`, which Windows doesn't have. After that you never type a password again, and PiHarbor never writes passwords to disk.
 
 **Display.** You can open your **TigerVNC viewer** or use the **in-app viewer** (noVNC). By default, both connect through an SSH tunnel, so you don't need to open a VNC port on the Pi.
 
@@ -43,7 +43,7 @@ PiDeck also keeps a `Host pi` block in `~/.ssh/config` pointed at the Pi's curre
 3. restart services
 4. a health check
 
-PiDeck streams the logs of each step and keeps a history of runs. You can cancel a run while it's going. A pipeline can also **deploy automatically** when new commits land on its branch. PiDeck checks for them while it's open. There are templates for a git repo, a Docker Compose stack and an `apt` system update.
+PiHarbor streams the logs of each step and keeps a history of runs. You can cancel a run while it's going. A pipeline can also **deploy automatically** when new commits land on its branch. PiHarbor checks for them while it's open. There are templates for a git repo, a Docker Compose stack and an `apt` system update.
 
 ## What the Pi needs
 
@@ -57,27 +57,27 @@ PiDeck streams the logs of each step and keeps a history of runs. You can cancel
 ## Troubleshooting
 
 - **The scan doesn't find the Pi.** Check that the Pi and the PC are on the same network. If the Pi is plugged into the Jio box while the PC is on the Deco's Wi-Fi, and the Deco is in router mode, they're on different subnets. Add the Jio subnet (usually `192.168.29.0/24`) under app settings → *Also scan these subnets*.
-- **You want an IP address that never changes.** PiDeck copes when the IP changes, but a DHCP reservation in the Deco app (Address Reservation) gives the Pi a fixed address.
+- **You want an IP address that never changes.** PiHarbor copes when the IP changes, but a DHCP reservation in the Deco app (Address Reservation) gives the Pi a fixed address.
 - **"Host key doesn't match".** If you re-flashed the Pi, use Settings → Re-trust host key. Otherwise another device has taken the Pi's old IP, and you can click **Find** to locate the Pi again.
-- **Something isn't working.** Run `run.bat --console` and read the log, or check `~/.pideck/pideck.log`.
+- **Something isn't working.** Run `run.bat --console` and read the log, or check `~/.piharbor/piharbor.log`.
 
 ## Where things live
 
 | Location | What's there |
 |---|---|
-| `%USERPROFILE%\.pideck\config.json` | Your saved Pis, pipelines and settings |
-| `%USERPROFILE%\.pideck\known_hosts` | Pinned host keys, which `ssh` also uses |
-| `%USERPROFILE%\.pideck\runs\` | Pipeline run history (the last 40 runs per Pi) |
-| `%USERPROFILE%\.ssh\config` | One block managed by PiDeck. PiDeck backs the file up to `config.pideck-backup` before its first edit, and you can turn syncing off in settings. |
+| `%USERPROFILE%\.piharbor\config.json` | Your saved Pis, pipelines and settings |
+| `%USERPROFILE%\.piharbor\known_hosts` | Pinned host keys, which `ssh` also uses |
+| `%USERPROFILE%\.piharbor\runs\` | Pipeline run history (the last 40 runs per Pi) |
+| `%USERPROFILE%\.ssh\config` | One block managed by PiHarbor. PiHarbor backs the file up to `config.piharbor-backup` before its first edit, and you can turn syncing off in settings. |
 
 ## Security notes
 
-PiDeck runs a small local web server on `127.0.0.1` only. Every API call must carry a per-install token cookie, and PiDeck checks the `Host` and `Origin` headers. As a result, other websites open in your browser can't drive your Pi through it. SSH is done with asyncssh, and PiDeck refuses to connect if the Pi's host key changes. VNC traffic goes through the SSH tunnel unless you choose *Direct*.
+PiHarbor runs a small local web server on `127.0.0.1` only. Every API call must carry a per-install token cookie, and PiHarbor checks the `Host` and `Origin` headers. As a result, other websites open in your browser can't drive your Pi through it. SSH is done with asyncssh, and PiHarbor refuses to connect if the Pi's host key changes. VNC traffic goes through the SSH tunnel unless you choose *Direct*.
 
 ## Layout
 
 ```
-pideck/
+piharbor/
   server.py      aiohttp app: REST API and websockets (terminal, VNC, logs, events)
   discovery.py   network sweep, ARP, mDNS, host-key identity, locate()
   sshpool.py     one SSH connection per Pi, password→key setup, VNC port forwarding

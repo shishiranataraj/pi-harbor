@@ -11,7 +11,7 @@ UNIT_RE = re.compile(r"^[A-Za-z0-9@._:\\-]+\.(service|socket|timer)$")
 CONTAINER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 SERVICE_ACTIONS = {"start", "stop", "restart", "reload", "enable", "disable"}
 DOCKER_ACTIONS = {"start", "stop", "restart"}
-SEP = "@@PIDECK@@"
+SEP = "@@PIHARBOR@@"
 
 SYSTEM_PREFIXES = ("systemd-", "dbus", "getty@", "serial-getty@", "user@", "user-runtime-dir@",
                    "modprobe@", "kmod-", "keyboard-setup", "console-setup", "e2scrub", "fake-hwclock",

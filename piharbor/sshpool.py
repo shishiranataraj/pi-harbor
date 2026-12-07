@@ -131,7 +131,7 @@ class SSHManager:
                 key = asyncssh.read_private_key(str(key_path))
             else:
                 ssh_dir.mkdir(mode=0o700, exist_ok=True)
-                key = asyncssh.generate_private_key("ssh-ed25519", comment=f"pideck@{socket.gethostname()}")
+                key = asyncssh.generate_private_key("ssh-ed25519", comment=f"piharbor@{socket.gethostname()}")
                 key.write_private_key(str(key_path))
                 if os.name == "posix":
                     os.chmod(key_path, 0o600)

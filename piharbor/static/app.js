@@ -1,4 +1,4 @@
-// PiDeck UI — vanilla JS, no build step.
+// PiHarbor UI — vanilla JS, no build step.
 /* global Terminal, FitAddon */
 
 // ---------------------------------------------------------------- helpers
@@ -6,8 +6,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('pideck.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('pideck.' + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+  get(k, d) { try { const v = localStorage.getItem('piharbor.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('piharbor.' + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
 };
 
 const ICONS = {
@@ -193,7 +193,7 @@ async function refreshState() {
 function showUnauthorized() {
   if ($('#unauth')) return;
   $('#main').innerHTML = `<div class="welcome" id="unauth"><h1>Session expired</h1>
-    <p>This window isn't signed in to PiDeck. Close it and start PiDeck again (run.bat), or open the link PiDeck printed in its console window.</p></div>`;
+    <p>This window isn't signed in to PiHarbor. Close it and start PiHarbor again (run.bat), or open the link PiHarbor printed in its console window.</p></div>`;
 }
 
 // ---------------------------------------------------------------- events socket
@@ -323,7 +323,7 @@ async function addDevice(ip) {
         <label class="field"><span>Shortcut alias</span><input type="text" id="f-alias" value="${S.devices.length ? 'pi' + (S.devices.length + 1) : 'pi'}" spellcheck="false"></label>
       </div>
       <div class="hint">The alias goes into your ~/.ssh/config and is kept pointed at the Pi's current IP, so <span class="mono">ssh ${S.devices.length ? 'pi' + (S.devices.length + 1) : 'pi'}</span> and VS Code Remote-SSH just work.</div>
-      <div class="field"><span>SSH host key (${esc(key.type || 'unknown')}) — PiDeck recognises the Pi by this, not by its IP</span>
+      <div class="field"><span>SSH host key (${esc(key.type || 'unknown')}) — PiHarbor recognises the Pi by this, not by its IP</span>
         <div class="fp">${esc(key.fingerprint)}</div>
         <div class="hint">To double-check on the Pi: <span class="mono">ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</span></div>
       </div>
@@ -434,7 +434,7 @@ function welcomeHTML() {
   return `<div class="welcome">
     <div class="logo" style="width:46px;height:46px;font-size:30px;border-radius:13px">π</div>
     <h1>Let's find your Pi</h1>
-    <p>PiDeck sweeps your network and picks out Raspberry Pis by their network chip, name and SSH server.
+    <p>PiHarbor sweeps your network and picks out Raspberry Pis by their network chip, name and SSH server.
        Once added, it recognises the Pi by its SSH host key — so it finds it again whatever IP the router hands out.</p>
     <div><button class="btn primary" data-act="scan" ${S.scan.running ? 'disabled' : ''}>${S.scan.running ? '<span class="spinner"></span> Scanning…' : I('radar') + ' Scan my network'}</button></div>
     <div id="welcome-scan" class="scan-progress ${S.scan.running ? 'on' : ''}" style="margin:0;max-width:420px"></div>
@@ -540,7 +540,7 @@ function renderOverview() {
   const nowFlags = o.throttle_flags.filter((f) => f.endsWith('now'));
   const pinned = (S.svc[d.id] && S.svc[d.id].list || []).filter((s) => s.pinned);
   p.innerHTML = `
-    ${d.has_password ? `<div class="banner blue">${I('key')}<div class="grow">You're logged in with a password (kept in memory only). Install your SSH key so PiDeck connects on its own.</div><button class="btn btn-sm" data-act="setup-key">Set up key login</button></div>` : ''}
+    ${d.has_password ? `<div class="banner blue">${I('key')}<div class="grow">You're logged in with a password (kept in memory only). Install your SSH key so PiHarbor connects on its own.</div><button class="btn btn-sm" data-act="setup-key">Set up key login</button></div>` : ''}
     ${o.failed_units ? `<div class="banner red">${I('alert')}<div class="grow">${o.failed_units} service${o.failed_units > 1 ? 's have' : ' has'} failed.</div><button class="btn btn-sm" data-act="show-failed">Show</button></div>` : ''}
     ${!o.passwordless_sudo ? `<div class="banner">${I('shield')}<div class="grow">Your Pi user can't use sudo without a password, so start/stop/restart and reboot won't work from here.</div></div>` : ''}
     <div class="stats">
@@ -717,7 +717,7 @@ function renderDisplay(d) {
   p.innerHTML = `<div style="overflow:auto;height:100%"><div class="display-choice">
     <div class="card choice">
       <h3>${I('external')} TigerVNC viewer</h3>
-      <p>Opens your installed TigerVNC viewer${d.vnc_mode === 'ssh' ? ', pointed at a local port that PiDeck tunnels through SSH to the Pi — nothing to open on the Pi’s firewall' : ` pointed straight at ${esc(d.last_ip)}::${d.vnc_port}`}.</p>
+      <p>Opens your installed TigerVNC viewer${d.vnc_mode === 'ssh' ? ', pointed at a local port that PiHarbor tunnels through SSH to the Pi — nothing to open on the Pi’s firewall' : ` pointed straight at ${esc(d.last_ip)}::${d.vnc_port}`}.</p>
       ${viewer ? `<div class="hint mono">${esc(viewer)}</div>` : `<div class="banner" style="margin:0">${I('alert')}<div class="grow">TigerVNC viewer not found. Set its path in app settings.</div><button class="btn btn-sm" data-act="app-settings">Settings</button></div>`}
       <div><button class="btn primary" data-act="native-vnc" ${viewer ? '' : 'disabled'}>${I('external')} Open TigerVNC</button></div>
     </div>
@@ -1010,7 +1010,7 @@ function renderPlList() {
           ${pl.branch ? `<span>${I('branch')} ${esc(pl.branch)}</span>` : ''}</div>
         <div class="row">${last ? `<span class="pill ${esc(last.status)} ${last.status === 'running' ? 'prog' : ''}">${esc(last.status)}</span><span class="faint" style="font-size:11.5px">${ago(last.started)}</span>` : '<span class="faint" style="font-size:11.5px">never run</span>'}
           <span class="grow" style="flex:1"></span>
-          ${auto ? `<span class="badge ok" title="Checks the remote every ${pl.trigger.interval_min} min while PiDeck is open">auto · ${pl.trigger.interval_min}m</span>` : '<span class="badge">manual</span>'}
+          ${auto ? `<span class="badge ok" title="Checks the remote every ${pl.trigger.interval_min} min while PiHarbor is open">auto · ${pl.trigger.interval_min}m</span>` : '<span class="badge">manual</span>'}
           <button class="icon-btn" data-edit-pl="${pl.id}" title="Edit">${I('edit')}</button></div>
       </div>`;
     }).join('')}`;
@@ -1201,7 +1201,7 @@ async function editPipeline(pid, template) {
         <label class="check"><input type="checkbox" id="pl-auto" ${t.mode === 'poll' ? 'checked' : ''}>
           <span><b>Deploy automatically</b> when new commits land on the branch — check every
           <input type="number" id="pl-int" value="${t.interval_min || 5}" style="width:64px;height:26px;display:inline-block;margin:0 4px"> minutes
-          <div class="hint">Runs while PiDeck is open. The Pi needs to be able to <span class="mono">git fetch</span> on its own (deploy key or public repo).</div></span></label>
+          <div class="hint">Runs while PiHarbor is open. The Pi needs to be able to <span class="mono">git fetch</span> on its own (deploy key or public repo).</div></span></label>
       </div>
       <div class="banner red hidden modal-err"></div>
     </div>`,
@@ -1239,7 +1239,7 @@ function renderSettings(d) {
         <label class="field"><span>SSH alias</span><input type="text" id="s-alias" value="${esc(d.ssh_alias)}" spellcheck="false"></label>
         <label class="field"><span>mDNS hostname <span class="faint">(helps find it faster)</span></span><input type="text" id="s-host" value="${esc(d.hostname)}" placeholder="raspberrypi.local" spellcheck="false"></label>
       </div>
-      <div class="hint">${S.settings.sync_ssh_config ? `PiDeck keeps <span class="mono">Host ${esc(d.ssh_alias)}</span> in your ~/.ssh/config pointed at the current IP — so <span class="mono">ssh ${esc(d.ssh_alias)}</span>, scp and VS Code Remote-SSH all work from anywhere.` : 'Turn on “Keep ~/.ssh/config in sync” in app settings to get a stable ssh alias.'}</div>
+      <div class="hint">${S.settings.sync_ssh_config ? `PiHarbor keeps <span class="mono">Host ${esc(d.ssh_alias)}</span> in your ~/.ssh/config pointed at the current IP — so <span class="mono">ssh ${esc(d.ssh_alias)}</span>, scp and VS Code Remote-SSH all work from anywhere.` : 'Turn on “Keep ~/.ssh/config in sync” in app settings to get a stable ssh alias.'}</div>
       <div><button class="btn primary" data-act="save-device">Save</button></div>
     </div>
 
@@ -1256,7 +1256,7 @@ function renderSettings(d) {
 
     <div class="section-title">Remove</div>
     <div class="card pad" style="display:flex;align-items:center;gap:14px">
-      <div class="grow muted" style="flex:1">Forget this Pi in PiDeck (removes its ssh alias too). Nothing on the Pi changes.</div>
+      <div class="grow muted" style="flex:1">Forget this Pi in PiHarbor (removes its ssh alias too). Nothing on the Pi changes.</div>
       <button class="btn danger" data-act="remove-device">${I('trash')} Remove</button>
     </div>
   </div>`;
@@ -1275,10 +1275,10 @@ async function appSettings() {
       <label class="check"><input type="checkbox" id="a-app" ${s.open_app_window ? 'checked' : ''}><span>Open as an app window <span class="hint">(Edge/Chrome without tabs or address bar)</span></span></label>
       <div class="banner red hidden modal-err"></div>
     </div>`,
-    actions: [{ label: `${I('power')} Quit PiDeck`, cls: 'ghost', style: 'margin-right:auto', run: async () => {
-      if (!(await confirmBox('Quit PiDeck?', 'Closes SSH sessions and stops the background app. Auto-deploy pipelines pause until you start it again.', 'Quit', true))) return false;
+    actions: [{ label: `${I('power')} Quit PiHarbor`, cls: 'ghost', style: 'margin-right:auto', run: async () => {
+      if (!(await confirmBox('Quit PiHarbor?', 'Closes SSH sessions and stops the background app. Auto-deploy pipelines pause until you start it again.', 'Quit', true))) return false;
       await api('POST', '/api/quit');
-      setTimeout(() => { document.body.innerHTML = '<div class="welcome"><h1>PiDeck has stopped</h1><p>You can close this window. Start it again with run.bat.</p></div>'; }, 400);
+      setTimeout(() => { document.body.innerHTML = '<div class="welcome"><h1>PiHarbor has stopped</h1><p>You can close this window. Start it again with run.bat.</p></div>'; }, 400);
       return true;
     } }, { label: 'Cancel', value: null }, { label: 'Save', cls: 'primary', run: async (m) => api('PUT', '/api/settings', {
       vnc_viewer_path: $('#a-vnc', m).value, sync_ssh_config: $('#a-sync', m).checked, open_app_window: $('#a-app', m).checked,
@@ -1357,7 +1357,7 @@ const ACTIONS = {
   },
   async 'remove-device'() {
     const d = dev();
-    if (!(await confirmBox(`Remove ${esc(d.name)}?`, 'PiDeck forgets this Pi, its pipelines and its ssh alias. Nothing on the Pi itself changes.', 'Remove', true))) return;
+    if (!(await confirmBox(`Remove ${esc(d.name)}?`, 'PiHarbor forgets this Pi, its pipelines and its ssh alias. Nothing on the Pi itself changes.', 'Remove', true))) return;
     await api('DELETE', `/api/devices/${d.id}`);
     S.devices = S.devices.filter((x) => x.id !== d.id);
     S.sel = S.devices[0] ? S.devices[0].id : null; store.set('sel', S.sel);
@@ -1365,7 +1365,7 @@ const ACTIONS = {
   },
   async reboot() {
     const d = dev();
-    if (!(await confirmBox(`Reboot ${esc(d.name)}?`, 'Your site and services will be down for about a minute. PiDeck will reconnect when it’s back.', 'Reboot', true))) return;
+    if (!(await confirmBox(`Reboot ${esc(d.name)}?`, 'Your site and services will be down for about a minute. PiHarbor will reconnect when it’s back.', 'Reboot', true))) return;
     await api('POST', `/api/devices/${d.id}/power/reboot`);
     toast('Rebooting…', 'info');
   },
@@ -1450,7 +1450,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 
 // ---------------------------------------------------------------- boot
 (async function boot() {
-  try { await refreshState(); } catch (e) { if (e.status !== 401) $('#main').innerHTML = `<div class="welcome"><h1>PiDeck isn't responding</h1><p>${esc(e.message)}</p></div>`; return; }
+  try { await refreshState(); } catch (e) { if (e.status !== 401) $('#main').innerHTML = `<div class="welcome"><h1>PiHarbor isn't responding</h1><p>${esc(e.message)}</p></div>`; return; }
   connectEvents();
   renderAll();
 }());
