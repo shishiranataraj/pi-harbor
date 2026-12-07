@@ -175,6 +175,9 @@ const S = {
 };
 const dev = (id = S.sel) => S.devices.find((d) => d.id === id);
 const isWin = () => S.platform.startsWith('win');
+const isMac = () => S.platform === 'darwin';
+const launcher = () => (isWin() ? 'run.bat' : './run.sh');
+const termApp = () => (isWin() ? 'Windows Terminal' : isMac() ? 'Terminal' : 'terminal app');
 
 function upsertDevice(d) {
   const i = S.devices.findIndex((x) => x.id === d.id);
@@ -193,7 +196,7 @@ async function refreshState() {
 function showUnauthorized() {
   if ($('#unauth')) return;
   $('#main').innerHTML = `<div class="welcome" id="unauth"><h1>Session expired</h1>
-    <p>This window isn't signed in to PiHarbor. Close it and start PiHarbor again (run.bat), or open the link PiHarbor printed in its console window.</p></div>`;
+    <p>This window isn't signed in to PiHarbor. Close it and start PiHarbor again (${launcher()}), or open the link PiHarbor printed when it started.</p></div>`;
 }
 
 // ---------------------------------------------------------------- events socket
@@ -460,7 +463,7 @@ function renderHead() {
     </div>
     <div class="head-actions">
       <button class="btn btn-sm" data-act="locate" title="Re-discover this Pi's IP">${I('locate')} Find</button>
-      <button class="btn btn-sm" data-act="native-ssh">${I('external')} ${isWin() ? 'Windows Terminal' : 'Native SSH'}</button>
+      <button class="btn btn-sm" data-act="native-ssh">${I('external')} ${termApp()}</button>
       <button class="btn btn-sm" data-act="native-vnc">${I('monitor')} TigerVNC</button>
     </div>`;
 }
@@ -598,14 +601,14 @@ function openTerminalPane(d) {
     const el = document.createElement('div');
     el.className = 'term';
     const term = new Terminal({
-      theme: TERM_THEME, fontFamily: '"Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, monospace',
+      theme: TERM_THEME, fontFamily: '"Cascadia Code", "Cascadia Mono", "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace',
       fontSize: store.get('fontSize', 14), cursorBlink: true, scrollback: 8000, allowProposedApi: false,
     });
     const fit = new FitAddon.FitAddon();
     term.loadAddon(fit);
     t = S.terms[d.id] = { el, term, fit, ws: null, state: 'idle', opened: false, dev: d.id };
     term.attachCustomKeyEventHandler((e) => {
-      // Ctrl+Shift+C / Ctrl+Shift+V like Windows Terminal
+      // Ctrl+Shift+C / Ctrl+Shift+V like Windows Terminal and most Linux terminals (Cmd+C / Cmd+V work natively on macOS)
       if (e.type === 'keydown' && e.ctrlKey && e.shiftKey && e.code === 'KeyC') { navigator.clipboard.writeText(term.getSelection()); return false; }
       if (e.type === 'keydown' && e.ctrlKey && e.shiftKey && e.code === 'KeyV') { navigator.clipboard.readText().then((x) => termSend(t, x)); return false; }
       return true;
@@ -616,7 +619,7 @@ function openTerminalPane(d) {
       <button class="btn btn-sm ghost" data-term="font-" title="Smaller text">A−</button>
       <button class="btn btn-sm ghost" data-term="font+" title="Bigger text">A+</button>
       <button class="btn btn-sm" data-term="reconnect">${I('refresh')} Reconnect</button>
-      <button class="btn btn-sm" data-act="native-ssh">${I('external')} Open in ${isWin() ? 'Windows Terminal' : 'terminal app'}</button>
+      <button class="btn btn-sm" data-act="native-ssh">${I('external')} Open in ${termApp()}</button>
     </div>
     <div class="termwrap" id="termwrap"></div>`;
   const wrap = $('#termwrap');
@@ -1267,8 +1270,8 @@ async function appSettings() {
   const res = await modal({
     title: 'App settings',
     body: `<div class="form">
-      <label class="field"><span>TigerVNC viewer</span><input type="text" id="a-vnc" class="mono" value="${esc(s.vnc_viewer_path)}" placeholder="${esc(S.vncviewer || (isWin() ? 'C:\\Program Files\\TigerVNC\\vncviewer.exe' : 'vncviewer'))}" spellcheck="false">
-        <span class="hint">${S.vncviewer ? `Detected: <span class="mono">${esc(S.vncviewer)}</span>. Leave empty to auto-detect.` : 'Not found automatically — paste the full path to vncviewer.exe (the standalone vncviewer64-*.exe works too).'}</span></label>
+      <label class="field"><span>TigerVNC viewer</span><input type="text" id="a-vnc" class="mono" value="${esc(s.vnc_viewer_path)}" placeholder="${esc(S.vncviewer || (isWin() ? 'C:\\Program Files\\TigerVNC\\vncviewer.exe' : isMac() ? '/Applications/TigerVNC Viewer.app/Contents/MacOS/TigerVNC Viewer' : '/usr/bin/vncviewer'))}" spellcheck="false">
+        <span class="hint">${S.vncviewer ? `Detected: <span class="mono">${esc(S.vncviewer)}</span>. Leave empty to auto-detect.` : (isWin() ? 'Not found automatically — paste the full path to vncviewer.exe (the standalone vncviewer64-*.exe works too).' : isMac() ? 'Not found automatically — install it with: brew install --cask tigervnc-viewer, or paste the path to the viewer.' : 'Not found automatically — install it with: sudo apt install tigervnc-viewer, or paste the path to vncviewer.')}</span></label>
       <label class="field"><span>Also scan these subnets <span class="faint">(space-separated, optional)</span></span><input type="text" id="a-nets" class="mono" value="${esc((s.extra_networks || []).join(' '))}" placeholder="192.168.29.0/24" spellcheck="false">
         <span class="hint">For a Pi plugged into a different router than this PC — e.g. the Jio box while you're on the Deco's network.</span></label>
       <label class="check"><input type="checkbox" id="a-sync" ${s.sync_ssh_config ? 'checked' : ''}><span>Keep <span class="mono">~/.ssh/config</span> in sync <span class="hint">— adds a managed <span class="mono">Host pi</span> block with the current IP (your own entries are left alone; a backup is saved first)</span></span></label>
@@ -1278,7 +1281,7 @@ async function appSettings() {
     actions: [{ label: `${I('power')} Quit PiHarbor`, cls: 'ghost', style: 'margin-right:auto', run: async () => {
       if (!(await confirmBox('Quit PiHarbor?', 'Closes SSH sessions and stops the background app. Auto-deploy pipelines pause until you start it again.', 'Quit', true))) return false;
       await api('POST', '/api/quit');
-      setTimeout(() => { document.body.innerHTML = '<div class="welcome"><h1>PiHarbor has stopped</h1><p>You can close this window. Start it again with run.bat.</p></div>'; }, 400);
+      setTimeout(() => { document.body.innerHTML = '<div class="welcome"><h1>PiHarbor has stopped</h1><p>You can close this window. Start it again with ' + launcher() + '.</p></div>'; }, 400);
       return true;
     } }, { label: 'Cancel', value: null }, { label: 'Save', cls: 'primary', run: async (m) => api('PUT', '/api/settings', {
       vnc_viewer_path: $('#a-vnc', m).value, sync_ssh_config: $('#a-sync', m).checked, open_app_window: $('#a-app', m).checked,

@@ -36,11 +36,12 @@ def _chromium_candidates() -> list[str]:
                r"BraveSoftware\Brave-Browser\Application\brave.exe"]
         return [str(Path(b) / r) for b in pf if b for r in rel]
     if SYSTEM == "Darwin":
-        return ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-                "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-                "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"]
-    return [p for p in (shutil.which(n) for n in ("google-chrome", "chromium", "chromium-browser",
-                                                    "microsoft-edge", "brave-browser")) if p]
+        apps = ["Google Chrome", "Microsoft Edge", "Brave Browser", "Chromium", "Vivaldi", "Arc"]
+        return [str(base / f"{a}.app" / "Contents" / "MacOS" / a)
+                for base in (Path("/Applications"), Path.home() / "Applications") for a in apps]
+    return [p for p in (shutil.which(n) for n in (
+        "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+        "microsoft-edge", "microsoft-edge-stable", "brave-browser", "brave", "vivaldi")) if p]
 
 
 def open_app_window(url: str, app_mode: bool = True) -> None:
@@ -83,7 +84,10 @@ def ssh_command_string(dev: dict, ip: str, synced: bool = False) -> str:
 
 def open_native_ssh(dev: dict, ip: str) -> str:
     if not shutil.which("ssh"):
-        raise RuntimeError("No `ssh` on PATH. On Windows: Settings > Apps > Optional features > OpenSSH Client.")
+        hint = {"Windows": "Settings > Apps > Optional features > OpenSSH Client",
+                "Darwin": "it ships with macOS, so check your PATH"}.get(
+                    SYSTEM, "install it, e.g. sudo apt install openssh-client")
+        raise RuntimeError(f"No `ssh` on PATH ({hint}).")
     args = ssh_args(dev, ip)
     title = dev.get("name") or "Pi"
     if SYSTEM == "Windows":
@@ -95,20 +99,39 @@ def open_native_ssh(dev: dict, ip: str) -> str:
         return "a console window"
     if SYSTEM == "Darwin":
         script = shlex.join(args).replace("\\", "\\\\").replace('"', '\\"')
+        if Path("/Applications/iTerm.app").exists() or (Path.home() / "Applications" / "iTerm.app").exists():
+            subprocess.Popen(["osascript",
+                              "-e", 'tell application "iTerm" to create window with default profile '
+                                    f'command "{script}"',
+                              "-e", 'tell application "iTerm" to activate'])
+            return "iTerm"
         subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{script}"',
                           "-e", 'tell application "Terminal" to activate'])
         return "Terminal"
-    for term, pre in (("x-terminal-emulator", ["-e"]), ("gnome-terminal", ["--"]), ("konsole", ["-e"]),
-                      ("kitty", []), ("alacritty", ["-e"]), ("xterm", ["-e"])):
+    # Linux / BSD: the user's own choice first ($TERMINAL), then common emulators
+    terms = [("x-terminal-emulator", ["-e"]), ("gnome-terminal", ["--"]), ("kgx", ["--"]),
+             ("ptyxis", ["--"]), ("konsole", ["-e"]), ("xfce4-terminal", ["-x"]),
+             ("mate-terminal", ["--"]), ("lxterminal", ["-e"]), ("tilix", ["-e"]),
+             ("kitty", []), ("wezterm", ["start", "--"]), ("alacritty", ["-e"]),
+             ("foot", []), ("xterm", ["-e"])]
+    env_term = os.environ.get("TERMINAL", "").strip()
+    if env_term:
+        terms.insert(0, (env_term, ["-e"]))
+    for term, pre in terms:
         if shutil.which(term):
             _popen([term, *pre, *args])
-            return term
-    raise RuntimeError("Couldn't find a terminal emulator")
+            return Path(term).name
+    raise RuntimeError("Couldn't find a terminal app. Use the built-in Terminal tab, "
+                       "or run: " + shlex.join(args))
 
 
 # ----------------------------------------------------------------------------- vnc
 def find_vncviewer(configured: str = "") -> str | None:
-    if configured and os.path.exists(configured):
+    if configured and configured.rstrip("/").endswith(".app") and os.path.isdir(configured):
+        hits = sorted(glob.glob(os.path.join(configured, "Contents", "MacOS", "*")))
+        if hits:
+            return hits[0]
+    if configured and os.path.isfile(configured):
         return configured
     for name in ("vncviewer", "vncviewer64", "xtigervncviewer", "tigervnc"):
         p = shutil.which(name)
@@ -123,7 +146,11 @@ def find_vncviewer(configured: str = "") -> str | None:
         for folder in ("Downloads", "Desktop", "Documents"):
             pats.append(str(home / folder / "vncviewer*.exe"))
     elif SYSTEM == "Darwin":
-        pats.append("/Applications/TigerVNC Viewer*.app/Contents/MacOS/TigerVNC Viewer")
+        for base in ("/Applications", str(Path.home() / "Applications")):
+            pats.append(f"{base}/TigerVNC Viewer*.app/Contents/MacOS/TigerVNC Viewer")
+            pats.append(f"{base}/TigerVNC*.app/Contents/MacOS/*")
+    else:
+        pats += ["/usr/bin/xtigervncviewer", "/usr/local/bin/vncviewer", "/snap/bin/tigervnc*"]
     for pat in pats:
         hits = sorted(glob.glob(pat), reverse=True)
         if hits:
