@@ -1184,13 +1184,13 @@ async function editPipeline(pid, template) {
     body: `<div class="form">
       <label class="field"><span>Name</span><input type="text" id="pl-name" value="${esc(pl.name)}"></label>
       <div class="grid2">
-        <label class="field"><span>Working directory on the Pi</span><input type="text" id="pl-wd" class="mono" value="${esc(pl.workdir)}" placeholder="~/Projects/turbobrain.me" spellcheck="false"></label>
+        <label class="field"><span>Working directory on the Pi</span><input type="text" id="pl-wd" class="mono" value="${esc(pl.workdir)}" placeholder="~/Projects/my-site" spellcheck="false"></label>
         <label class="field"><span>Git branch to pull <span class="faint">(empty = don't pull)</span></span><input type="text" id="pl-br" class="mono" value="${esc(pl.branch)}" placeholder="main" spellcheck="false"></label>
       </div>
       <label class="field"><span>Build steps — one shell command per line, run in the working dir; the first failure stops the run</span>
         <textarea id="pl-steps" rows="6" spellcheck="false">${esc(pl.steps)}</textarea></label>
       <label class="field"><span>Restart these services afterwards <span class="faint">(space-separated systemd units)</span></span>
-        <input type="text" id="pl-restart" class="mono" value="${esc(pl.restart)}" placeholder="turbobrain nginx" spellcheck="false"></label>
+        <input type="text" id="pl-restart" class="mono" value="${esc(pl.restart)}" placeholder="my-site nginx" spellcheck="false"></label>
       <div class="grid2" style="grid-template-columns: 170px 1fr 80px 80px">
         <label class="field"><span>Health check</span><select id="pl-htype">
           <option value="" ${!h.type ? 'selected' : ''}>None</option>
