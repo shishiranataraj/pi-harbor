@@ -22,7 +22,7 @@ TEMPLATES = {
     "git": {
         "label": "Deploy a git repo",
         "name": "Deploy site",
-        "workdir": "~/Projects/turbobrain.me",
+        "workdir": "~/Projects/my-site",
         "branch": "main",
         "steps": "# One command per line, run inside the working dir. Stops at the first failure.\n"
                  "# .venv/bin/pip install -q -r requirements.txt\n"
